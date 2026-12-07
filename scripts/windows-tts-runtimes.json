@@ -1,0 +1,21 @@
+{
+  "voicevox": {
+    "directory": "voicevox-engine-0.26.2",
+    "file": "voicevox_engine-windows-cpu-0.26.2.7z.001",
+    "url": "https://github.com/VOICEVOX/voicevox_engine/releases/download/0.26.2/voicevox_engine-windows-cpu-0.26.2.7z.001",
+    "sha256": "55824ce0267a121c5d8f47c7d5d82a08b5c072f8417fddd20dc4096ac47aeaaa"
+  },
+  "supertonic": {
+    "directory": "supertonic-1.3.1-python-3.13.17",
+    "python": {
+      "file": "python-3.13.17-embed-amd64.zip",
+      "url": "https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip",
+      "sha256": "9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38"
+    },
+    "pip": {
+      "file": "pip-26.1.2-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/5d/95/6b5cb3461ea5673ba0995989746db58eb18b91b54dbf331e72f569540946/pip-26.1.2-py3-none-any.whl",
+      "sha256": "382ff9f685ee3bc25864f820aa50505825f10f5458ffff07e30a6d96e5715cab"
+    }
+  }
+}

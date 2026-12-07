@@ -1,0 +1,124 @@
+﻿$ErrorActionPreference = 'Stop'
+# A caller using PowerShell 7 may pass a module path that omits Windows PowerShell's built-ins.
+# This only changes this launcher process, never the user's saved environment.
+$env:PSModulePath = (Join-Path $PSHOME 'Modules') + ';' + $env:PSModulePath
+Import-Module (Join-Path $PSHOME 'Modules\Microsoft.PowerShell.Utility\Microsoft.PowerShell.Utility.psd1')
+
+# Official Node.js LTS archive checksums, pinned with the app (2026-11-13).
+# https://nodejs.org/dist/v22.23.5/SHASUMS256.txt
+$script:NodeVersion = '22.23.5'
+$script:NodeHashes = @{
+    x64 = '4a191082e9706866830379d577d2cc8a50c776fcd9436a8d061b063ed0d9a0e3'
+    arm64 = 'c1856817f611738c77534efbff8a5a17990593eab24046bc8d2c23a77a160d13'
+}
+
+function Test-NodeRuntime([string]$NodePath) {
+    if (-not (Test-Path -LiteralPath $NodePath -PathType Leaf)) { return $false }
+    if (-not (Test-Path -LiteralPath (Join-Path (Split-Path $NodePath) 'node_modules/npm/bin/npm-cli.js'))) { return $false }
+    try {
+        $version = & $NodePath --version 2>$null
+        if ($LASTEXITCODE -ne 0 -or $version -notmatch '^v(22|24|26)\.(\d+)\.(\d+)$') { return $false }
+        return [version]$version.TrimStart('v') -ge [version]'22.19.0'
+    } catch { return $false }
+}
+
+function Assert-ArchiveHash([string]$Path, [string]$Expected) {
+    if ((Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -ne $Expected) {
+        throw 'Node.js download verification failed. The archive was not installed. Check your connection and run the batch again.'
+    }
+}
+
+function Assert-RuntimeChild([string]$Path, [string]$RuntimeRoot) {
+    $resolvedRoot = [IO.Path]::GetFullPath($RuntimeRoot).TrimEnd('\') + '\'
+    $resolvedTarget = [IO.Path]::GetFullPath($Path)
+    if (-not $resolvedTarget.StartsWith($resolvedRoot, [StringComparison]::OrdinalIgnoreCase)) { throw 'Unsafe runtime cleanup path.' }
+    if ((Get-Item -LiteralPath $RuntimeRoot).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'The runtime folder must not be a linked folder.' }
+}
+
+function Get-LocalNode([string]$RuntimeRoot) {
+    $architecture = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
+    $arch = switch ($architecture) { 'ARM64' { 'arm64' } 'AMD64' { 'x64' } default { throw 'This launcher requires 64-bit Windows (x64 or ARM64).' } }
+    $name = "node-v$script:NodeVersion-win-$arch"
+    $runtimeDir = Join-Path $RuntimeRoot $name
+    $localNode = Join-Path $runtimeDir 'node.exe'
+    if (Test-NodeRuntime $localNode) { return $localNode }
+
+    $installedNode = Get-Command node.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($installedNode -and (Test-NodeRuntime $installedNode.Source)) { return $installedNode.Source }
+
+    Write-Host 'Preparing the verified Windows Node.js runtime for this user...'
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $staging = Join-Path $RuntimeRoot ('.download-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $staging | Out-Null
+    try {
+        $archive = Join-Path $staging "$name.zip"
+        $ProgressPreference = 'SilentlyContinue'
+        Invoke-WebRequest -UseBasicParsing -Uri "https://nodejs.org/dist/v$script:NodeVersion/$name.zip" -OutFile $archive -TimeoutSec 180
+        Assert-ArchiveHash $archive $script:NodeHashes[$arch]
+        Expand-Archive -LiteralPath $archive -DestinationPath $staging
+        $unpacked = Join-Path $staging $name
+        if (-not (Test-NodeRuntime (Join-Path $unpacked 'node.exe'))) { throw 'The downloaded Node.js runtime could not start.' }
+        Assert-RuntimeChild $runtimeDir $RuntimeRoot
+        if (Test-Path -LiteralPath $runtimeDir) { Remove-Item -LiteralPath $runtimeDir -Recurse -Force }
+        Assert-RuntimeChild $unpacked $RuntimeRoot
+        Move-Item -LiteralPath $unpacked -Destination $runtimeDir
+    } finally {
+        Assert-RuntimeChild $staging $RuntimeRoot
+        if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Recurse -Force }
+    }
+    return $localNode
+}
+
+
+function Enter-SetupLock([string]$Path) {
+    $deadline = [DateTime]::UtcNow.AddMinutes(15)
+    do {
+        try { return [IO.File]::Open($Path, 'OpenOrCreate', 'ReadWrite', 'None') }
+        catch [IO.IOException] {
+            if ([DateTime]::UtcNow -ge $deadline) { throw }
+            Start-Sleep -Milliseconds 400
+        }
+    } while ($true)
+}
+
+function Install-LockedDependencies([string]$Directory) {
+    $lockfile = Join-Path $Directory 'package-lock.json'
+    $identity = (Get-FileHash -LiteralPath $lockfile -Algorithm SHA256).Hash + ':' + $nodeVersion
+    $marker = Join-Path $Directory 'node_modules/.furu-windows-install'
+    Push-Location -LiteralPath $Directory
+    try {
+        if ((Test-Path -LiteralPath $marker) -and (Get-Content -Raw -LiteralPath $marker).Trim() -eq $identity) {
+            & $node $npm ls --depth=0 --json *> $null
+            if ($LASTEXITCODE -eq 0) { return }
+        }
+        Write-Host ('Preparing dependencies in ' + $Directory)
+        & $node $npm ci --no-audit --no-fund
+        if ($LASTEXITCODE -ne 0) { throw "Dependency installation failed in $Directory." }
+        Set-Content -LiteralPath $marker -Value $identity -Encoding ascii
+    } finally { Pop-Location }
+}
+
+$root = Split-Path $PSScriptRoot -Parent
+Set-Location -LiteralPath $root
+try {
+    $runtime = Join-Path $env:LOCALAPPDATA 'FURU-Apps\Node'
+    New-Item -ItemType Directory -Force -Path $runtime | Out-Null
+    $lock = Enter-SetupLock (Join-Path $runtime 'node-install.lock')
+    try { $node = Get-LocalNode $runtime } finally { $lock.Dispose() }
+    $bin = Split-Path $node
+    $env:Path = $bin + ';' + $env:Path
+    $npm = Join-Path $bin 'node_modules\npm\bin\npm-cli.js'
+    $nodeVersion = & $node -p "process.version+'/'+process.arch"
+    $hash = [Security.Cryptography.SHA256]::Create()
+    try { $key = [BitConverter]::ToString($hash.ComputeHash([Text.Encoding]::UTF8.GetBytes($root.ToLowerInvariant()))).Replace('-','') } finally { $hash.Dispose() }
+    $lock = Enter-SetupLock (Join-Path $runtime ($key + '.lock'))
+    try {
+        Install-LockedDependencies $root
+        Install-LockedDependencies (Join-Path $root 'mcp')
+    } finally { $lock.Dispose() }
+    & (Join-Path $PSScriptRoot 'start-voice-comic.cmd') @args
+    exit $LASTEXITCODE
+} catch {
+    [Console]::Error.WriteLine($_.Exception.Message)
+    exit 1
+}
