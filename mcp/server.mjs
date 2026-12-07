@@ -19,6 +19,9 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const flag = process.argv.indexOf('--workspace');
 const directory = flag < 0 ? path.join(process.env.LOCALAPPDATA || os.homedir(), 'FURU MCP', app) : process.argv[flag + 1];
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+// Windows cold startup includes separate Node processes for the service and video backend.
+const backendStartupTimeoutMs = process.platform === 'win32' ? 120_000 : 15_000;
+const serviceStartupTimeoutMs = process.platform === 'win32' ? 300_000 : 90_000;
 const render = (value, isError = false) => ({
   content: [{ type: 'text', text: JSON.stringify(value) }],
   ...(isError ? { isError } : { structuredContent: value }),
@@ -93,7 +96,7 @@ async function startService(workspace, recordFile, identity) {
       cwd: root, windowsHide: true, stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
     });
     await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('The local video backend did not become ready.')), 15_000);
+      const timer = setTimeout(() => reject(new Error('The local video backend did not become ready.')), backendStartupTimeoutMs);
       const done = error => {
         clearTimeout(timer);
         if (error) reject(error);
@@ -111,6 +114,7 @@ async function startService(workspace, recordFile, identity) {
     previewServer = await preview({
       root,
       logLevel: 'silent',
+      configLoader: process.platform === 'win32' ? 'native' : 'bundle',
       configFile: path.join(root, 'vite.config.js'),
       preview: { host: '127.0.0.1', port, strictPort: true, open: false, cors: false, proxy: { '/api': { target: 'http://127.0.0.1:' + backendPort, changeOrigin: true } } },
       plugins: [bridge.plugin],
@@ -156,21 +160,25 @@ async function ensureService(workspace, recordFile, identity) {
   const existing = await readService(recordFile, workspace);
   if (existing) return existing;
   const log = await open(path.join(workspace, 'service.log'), 'a', 0o600);
+  let child;
+  let spawnError;
   try {
-    const child = spawn(process.execPath, [program, '--service', '--workspace', workspace], {
+    child = spawn(process.execPath, [program, '--service', '--workspace', workspace], {
       cwd: root, detached: true, windowsHide: true, stdio: ['ignore', 'ignore', log.fd],
     });
-    child.on('error', () => {});
+    child.on('error', error => { spawnError = error; });
     child.unref();
   } finally { await log.close(); }
-  // Cold Windows startup also verifies the build and initializes the preview server.
-  const deadline = Date.now() + 90_000;
+  const deadline = Date.now() + serviceStartupTimeoutMs;
   while (Date.now() < deadline) {
     await delay(200);
     const service = await readService(recordFile, workspace);
     if (service) return service;
+    if (spawnError || child.exitCode !== null || child.signalCode !== null) {
+      throw new Error('The local MCP service exited before it was ready. See service.log in this workspace.', { cause: spawnError });
+    }
   }
-  throw new Error('The local MCP service did not start. Check that port ' + port + ' is free and review service.log in this workspace.');
+  throw new Error('The local MCP service did not become ready before the startup deadline. See service.log in this workspace.');
 }
 
 async function runAdapter(workspace, recordFile) {

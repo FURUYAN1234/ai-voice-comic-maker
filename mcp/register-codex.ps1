@@ -27,19 +27,29 @@ function Send-CodexRequest([int]$Number, [string]$Method, [hashtable]$Parameters
         if ($null -eq $line) { throw 'Codex stopped before saving the registration.' }
         $reply = $line | ConvertFrom-Json
     } until ($null -ne $reply.id -and $reply.id -eq $Number)
-    if ($reply.error) { throw ('Codex could not save this registration: ' + $reply.error.message) }
+    if ($reply.error) { throw ('Codex could not complete ' + $Method + ': ' + $reply.error.message) }
+    return $reply.result
 }
 
 try {
-    Send-CodexRequest 1 'initialize' @{ clientInfo=@{ name='furu-app-launcher'; version='1' } }
+    $null = Send-CodexRequest 1 'initialize' @{ clientInfo=@{ name='furu-app-launcher'; version='1' } }
     $writer.WriteLine('{"method":"initialized"}')
-    # Update only the command and argument list. Existing enablement, permissions,
-    # environment and timeouts belong to the user.
+    $settings = Send-CodexRequest 2 'config/read' @{ includeLayers=$false }
+    $servers = $settings.config.mcp_servers
+    $server = if ($null -ne $servers) { $servers.PSObject.Properties[$Id].Value }
     $prefix = 'mcp_servers.' + $Id
-    Send-CodexRequest 2 'config/batchWrite' @{ edits=@(
+    $edits = @(
         @{ keyPath=($prefix + '.command'); value=$Node; mergeStrategy='replace' }
         @{ keyPath=($prefix + '.args'); value=@($Entry); mergeStrategy='replace' }
-    ) }
+    )
+    # Fill absent timeout values for Windows cold startup and long local tool calls.
+    if ($null -eq $server.startup_timeout_sec) {
+        $edits += @{ keyPath=($prefix + '.startup_timeout_sec'); value=90; mergeStrategy='upsert' }
+    }
+    if ($null -eq $server.tool_timeout_sec) {
+        $edits += @{ keyPath=($prefix + '.tool_timeout_sec'); value=360; mergeStrategy='upsert' }
+    }
+    $null = Send-CodexRequest 3 'config/batchWrite' @{ edits=$edits }
     Write-Host ('Registered ' + $Id + ' with Codex.')
 } finally {
     $writer.Close()
