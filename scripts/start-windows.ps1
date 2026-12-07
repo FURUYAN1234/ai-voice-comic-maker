@@ -134,7 +134,15 @@ try {
         Install-LockedDependencies $root
         Install-LockedDependencies (Join-Path $root 'mcp')
         Write-Host 'Preparing the browser for local MP4 rendering.'
-        & $node --input-type=module -e "import { ensureBrowser } from '@remotion/renderer'; await ensureBrowser();"
+        $verifyBrowser = @'
+import { existsSync } from 'node:fs';
+import { ensureBrowser } from '@remotion/renderer';
+const browser = await ensureBrowser();
+if (!browser.path || !existsSync(browser.path)) {
+  throw new Error('Remotion did not provide a usable Chrome Headless Shell.');
+}
+'@
+        & $node --input-type=module -e $verifyBrowser
         if ($LASTEXITCODE -ne 0) { throw 'The MP4 rendering browser could not be prepared. Check the connection and run the batch again.' }
         Initialize-McpBuild $root $node $npm
     } finally { $lock.Dispose() }
