@@ -98,6 +98,21 @@ function Install-LockedDependencies([string]$Directory) {
     } finally { Pop-Location }
 }
 
+function Initialize-McpBuild([string]$AppRoot, [string]$NodePath, [string]$NpmCli) {
+    $verify = "import {verifyMcpBuild} from './mcp/build.mjs'; import {app} from './mcp/app.mjs'; await verifyMcpBuild(process.cwd(), app).catch(() => { process.exitCode = 1; });"
+    if (Test-Path -LiteralPath (Join-Path $AppRoot 'dist/furu-mcp-build.json') -PathType Leaf) {
+        & $NodePath --input-type=module -e $verify
+        if ($LASTEXITCODE -eq 0) { return }
+    }
+    Write-Host 'Preparing the local build for MCP.'
+    & $NodePath (Join-Path $AppRoot 'node_modules/vite/bin/vite.js') build
+    if ($LASTEXITCODE -ne 0) { throw 'The local MCP build failed.' }
+    & $NodePath $NpmCli run postbuild --if-present
+    if ($LASTEXITCODE -ne 0) { throw 'The local build checks failed.' }
+    & $NodePath --input-type=module -e $verify
+    if ($LASTEXITCODE -ne 0) { throw 'The local MCP build could not be verified.' }
+}
+
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location -LiteralPath $root
 try {
@@ -115,6 +130,7 @@ try {
     try {
         Install-LockedDependencies $root
         Install-LockedDependencies (Join-Path $root 'mcp')
+        Initialize-McpBuild $root $node $npm
     } finally { $lock.Dispose() }
     & (Join-Path $PSScriptRoot 'start-voice-comic.cmd') @args
     exit $LASTEXITCODE

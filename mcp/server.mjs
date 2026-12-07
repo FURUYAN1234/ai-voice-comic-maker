@@ -162,7 +162,9 @@ async function ensureService(workspace, recordFile, identity) {
     child.on('error', () => {});
     child.unref();
   } finally { await log.close(); }
-  for (let i = 0; i < 50; i += 1) {
+  // Cold Windows startup also verifies the build and initializes the preview server.
+  const deadline = Date.now() + 90_000;
+  while (Date.now() < deadline) {
     await delay(200);
     const service = await readService(recordFile, workspace);
     if (service) return service;
