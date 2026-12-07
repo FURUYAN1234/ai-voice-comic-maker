@@ -133,6 +133,9 @@ try {
     try {
         Install-LockedDependencies $root
         Install-LockedDependencies (Join-Path $root 'mcp')
+        Write-Host 'Preparing the browser for local MP4 rendering.'
+        & $node --input-type=module -e "import { ensureBrowser } from '@remotion/renderer'; await ensureBrowser();"
+        if ($LASTEXITCODE -ne 0) { throw 'The MP4 rendering browser could not be prepared. Check the connection and run the batch again.' }
         Initialize-McpBuild $root $node $npm
     } finally { $lock.Dispose() }
     & (Join-Path $PSScriptRoot 'start-voice-comic.cmd') @args

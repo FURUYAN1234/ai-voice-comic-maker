@@ -28,7 +28,7 @@ Pronunciation assistance uses `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite
 
 [![Download the Windows local app ZIP / Windows用ローカルアプリZIPをダウンロード](docs/assets/local-download-banner.png)](https://github.com/FURUYAN1234/ai-voice-comic-maker/archive/refs/heads/master.zip)
 
-**Local app ZIP / ローカルアプリZIP:** Download and extract the entire ZIP, then double-click `start_ai-voice-comic-maker.bat` on Windows. The launcher prepares Node.js, MCP, VOICEVOX Engine and Supertonic 3 as needed. Internet access and the selected provider's API key are required for AI API features; API charges are separate. / ZIP全体をダウンロードしてすべて展開し、Windowsで `start_ai-voice-comic-maker.bat` をダブルクリックします。初回はバッチがNode.jsとMCP、VOICEVOX Engine、Supertonic 3を必要に応じて準備します。AIのAPI機能にはインターネット接続と利用する事業者のAPIキーが必要で、API利用料金は別途かかります。
+**Local app ZIP / ローカルアプリZIP:** Download and extract the entire ZIP, then double-click `start_ai-voice-comic-maker.bat` on Windows. The launcher prepares Node.js, MCP, the MP4 rendering browser, VOICEVOX Engine and Supertonic 3 as needed. Internet access and the selected provider's API key are required for AI API features; API charges are separate. / ZIP全体をダウンロードしてすべて展開し、Windowsで `start_ai-voice-comic-maker.bat` をダブルクリックします。初回はバッチがNode.jsとMCP、MP4書き出し用ブラウザー、VOICEVOX Engine、Supertonic 3を必要に応じて準備します。AIのAPI機能にはインターネット接続と利用する事業者のAPIキーが必要で、API利用料金は別途かかります。
 
 This app renders video on your PC; GitHub Pages is a guide, not the running application. / 動画はPC上で処理します。GitHub Pagesは案内ページで、アプリの実行画面ではありません。
 
@@ -180,7 +180,7 @@ All model lists are centralized in `AI_MODELS` in `server.js` and `openai-chat-c
 
 ### 💻 One-Click Launch (Windows) / ワンクリック起動
 1. **Download / ダウンロード**: Download the latest release ZIP from [Releases](https://github.com/FURUYAN1234/ai-voice-comic-maker/releases) and extract it (e.g. `C:\ai-voice-comic-maker-main`). / [Releases](https://github.com/FURUYAN1234/ai-voice-comic-maker/releases) ページから最新版ZIPをダウンロードし、任意の場所に解凍します（例: `C:\ai-voice-comic-maker-main`）。
-2. **Run / 起動**: Connect to the internet and double-click `start_ai-voice-comic-maker.bat`. On first launch the batch prepares Node.js, the app dependencies, VOICEVOX Engine, and Supertonic 3 as needed, then starts the app. It can use the existing speech engines or set up private copies under the current Windows user. Administrator access, Winget, and a separate Python installation are unnecessary. / インターネットに接続し、展開したフォルダーの `start_ai-voice-comic-maker.bat` をダブルクリックします。初回はNode.js、アプリの依存関係、VOICEVOX Engine、Supertonic 3を必要に応じて準備し、そのままアプリを起動します。既存の音声エンジンを利用でき、未導入のものは現在のWindowsユーザーのフォルダーに用意します。管理者権限、Winget、別途のPython導入は不要です。
+2. **Run / 起動**: Connect to the internet and double-click `start_ai-voice-comic-maker.bat`. On first launch the batch prepares Node.js, the app dependencies, the MP4 rendering browser, VOICEVOX Engine, and Supertonic 3 as needed, then starts the app. It can use the existing speech engines or set up private copies under the current Windows user. Administrator access, Winget, and a separate Python installation are unnecessary. / インターネットに接続し、展開したフォルダーの `start_ai-voice-comic-maker.bat` をダブルクリックします。初回はNode.js、アプリの依存関係、MP4書き出し用ブラウザー、VOICEVOX Engine、Supertonic 3を必要に応じて準備し、そのままアプリを起動します。既存の音声エンジンを利用でき、未導入のものは現在のWindowsユーザーのフォルダーに用意します。管理者権限、Winget、別途のPython導入は不要です。
 3. **Access / アクセス**: The browser will automatically open `http://localhost:5174`. / ブラウザが自動的に `http://localhost:5174` を開きます。
 
 If both speech engines are new to this PC, allow time and disk space for their first downloads. The VOICEVOX CPU archive alone is about 1.9 GB. Keep the launcher open during setup. If a download stops, check the connection and start the same batch again. / どちらの音声エンジンも初めて使うPCでは、最初のダウンロードに時間と空き容量が必要です。VOICEVOX CPU版の圧縮ファイルだけで約1.9 GBあります。準備中は起動ウィンドウを開いておき、ダウンロードが途中で止まったときは接続を確認して同じバッチを再度起動してください。
@@ -350,7 +350,7 @@ A tool that generates seamless 360-degree spatial backgrounds to provide backgro
 
 ### v2.0.1 (2026-12-07)
 
-On Windows, `start_ai-voice-comic-maker.bat` prepares Node.js, app dependencies and the MCP build. Codex can use the same runtime via the Windows MCP guide. The launcher also prepares VOICEVOX Engine and Supertonic 3.
+On Windows, `start_ai-voice-comic-maker.bat` prepares Node.js, app dependencies and the MCP build. Codex can use the same runtime via the Windows MCP guide. The launcher also prepares the MP4 rendering browser, VOICEVOX Engine and Supertonic 3.
 
 Windowsでは `start_ai-voice-comic-maker.bat` がNode.js・アプリの依存関係・MCP接続用のビルドを準備します。CodexもMCP導入ガイドの登録例から同じ実行環境を利用できます。初回にはVOICEVOX EngineとSupertonic 3も準備します。
 
