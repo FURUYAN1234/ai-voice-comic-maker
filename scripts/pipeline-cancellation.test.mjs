@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { EventEmitter } from 'node:events';
+import { setTimeout as delay } from 'node:timers/promises';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import OpenAI from 'openai';
 import { callOpenAI, throwIfSessionCancelled, runCancellableAi, runCancellableProcess, cancelSession, bindRequestCancellation, acquireOwnedLock, releaseOwnedLock } from '../pipeline-cancellation.js';
@@ -69,12 +70,47 @@ for(const provider of ['gemini','openai'])test(`actual ${provider} Vision fallba
  release({response:{text:()=> 'late'}});await new Promise(resolve=>setImmediate(resolve));assert.equal(calls,1);
 });
 
-test('local synthesis/BGM subprocess cancellation waits for close, and a fresh normal process succeeds',{timeout:2500},async t=>{
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'voice-process-cancel-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));const ready=path.join(dir,'ready');
- const session={};const waiting=runCancellableProcess(session,process.execPath,['-e',`require('fs').writeFileSync(process.argv[1],String(process.pid));setInterval(()=>{},1000);`,ready]);
- while(!fs.existsSync(ready))await new Promise(resolve=>setTimeout(resolve,5));
- const pid=Number(fs.readFileSync(ready,'utf8'));cancelSession(session);await assert.rejects(waiting,{name:'AbortError'});
- assert.throws(()=>process.kill(pid,0),error=>error.code==='ESRCH','canceled child has exited before cancellation resolves');
- const normal=await runCancellableProcess({},process.execPath,['-e','console.log("normal process")']);assert.match(normal.stdout,/normal process/);
- await assert.rejects(runCancellableProcess({},process.execPath,['-e','process.exit(2)']));
+test('local synthesis/BGM subprocess cancellation waits for close, and a fresh normal process succeeds', { timeout: 45_000 }, async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'voice-process-cancel-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const ready = path.join(dir, 'ready');
+  const session = {};
+  const fixture = `
+    const fs = require('node:fs');
+    const ready = process.argv[1];
+    fs.writeFileSync(ready + '.tmp', String(process.pid));
+    fs.renameSync(ready + '.tmp', ready);
+    setInterval(() => {}, 1000);
+  `;
+  const waiting = runCancellableProcess(session, process.execPath, ['-e', fixture, ready], { timeout: 20_000 });
+  let startupError;
+  void waiting.then(() => { startupError = new Error('The fixture exited before reporting readiness.'); },
+    error => { startupError = error; });
+  const startupDeadline = AbortSignal.timeout(10_000);
+  let cancellationTimer;
+  try {
+    while (!fs.existsSync(ready)) {
+      if (startupError) throw startupError;
+      assert.equal(startupDeadline.aborted, false, 'The fixture did not report readiness in 10 seconds.');
+      await delay(10);
+    }
+    const pid = Number(fs.readFileSync(ready, 'utf8'));
+    assert.ok(Number.isInteger(pid) && pid > 0);
+    const cancellationDeadline = new Promise((_, reject) => {
+      cancellationTimer = setTimeout(() => reject(new Error('The canceled process did not close within 2500 ms.')), 2500);
+    });
+    const closed = assert.rejects(Promise.race([waiting, cancellationDeadline]), { name: 'AbortError', message: 'CanceledByUser' });
+    cancelSession(session);
+    await closed;
+    clearTimeout(cancellationTimer);
+    assert.throws(() => process.kill(pid, 0), { code: 'ESRCH' }, 'The canceled child must exit before cancellation resolves.');
+
+    const normal = await runCancellableProcess({}, process.execPath, ['-e', 'console.log("normal process")'], { timeout: 10_000 });
+    assert.match(normal.stdout, /normal process/);
+    await assert.rejects(runCancellableProcess({}, process.execPath, ['-e', 'process.exit(2)'], { timeout: 10_000 }), { code: 2 });
+  } finally {
+    clearTimeout(cancellationTimer);
+    if (!session.cancelled) cancelSession(session);
+    await waiting.catch(() => {});
+  }
 });
