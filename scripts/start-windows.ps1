@@ -38,8 +38,8 @@ function Assert-RuntimeChild([string]$Path, [string]$RuntimeRoot) {
 }
 
 function Get-LocalNode([string]$RuntimeRoot) {
-    $architecture = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
-    $arch = switch ($architecture) { 'ARM64' { 'arm64' } 'AMD64' { 'x64' } default { throw 'This launcher requires 64-bit Windows (x64 or ARM64).' } }
+    $architecture = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+    $arch = switch ($architecture) { 'ARM64' { 'arm64' } 'X64' { 'x64' } default { throw 'This launcher requires 64-bit Windows (x64 or ARM64).' } }
     $name = "node-v$script:NodeVersion-win-$arch"
     $runtimeDir = Join-Path $RuntimeRoot $name
     $localNode = Join-Path $runtimeDir 'node.exe'

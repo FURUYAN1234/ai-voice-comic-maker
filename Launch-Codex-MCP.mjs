@@ -1,9 +1,7 @@
 import { lstat, readFile } from 'node:fs/promises';
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const source = fileURLToPath(new URL('./', import.meta.url));
 const config = JSON.parse(await readFile(path.join(source, 'mcp', 'launcher.json'), 'utf8'));
@@ -29,9 +27,5 @@ async function activeSource() {
 }
 
 const root = await activeSource();
-const child = spawn(process.execPath, [path.join(root, 'mcp', 'server.mjs'), ...process.argv.slice(2)], {
-  cwd: root, windowsHide: true, stdio: 'inherit',
-});
-for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => child.kill(signal));
-const [code] = await once(child, 'exit');
-process.exitCode = code ?? 1;
+process.chdir(root);
+await import(pathToFileURL(path.join(root, 'mcp', 'server.mjs')).href);

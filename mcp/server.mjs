@@ -1,9 +1,8 @@
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
-import { createMcpHandler, McpServer, Server } from '@modelcontextprotocol/server';
+import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import * as z from 'zod/v4';
-import { preview } from 'vite';
 import { fork, spawn } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { lstat, mkdir, open, readFile, realpath, rename, unlink, writeFile } from 'node:fs/promises';
@@ -27,19 +26,20 @@ const render = (value, isError = false) => ({
 const serverRoute = (appUrl, route) => new URL('./__furu_mcp__/' + route, appUrl);
 const match = (a, b) => ['app', 'version', 'contract', 'source'].every(key => a[key] === b[key]);
 
-function createApplicationMcp(identity, bridge, appUrl) {
-  const server = new McpServer({ name: app, version: identity.version });
+function createApplicationMcp(identity, bridge, appUrl, forwardTool) {
+  const server = new McpServer({ name: forwardTool ? app + '-local-adapter' : app, version: identity.version });
   const jobId = z.string().uuid();
   const empty = z.object({}).strict();
   const register = (name, help, inputSchema, handler, readOnlyHint = false) => {
     server.registerTool(prefix + '_' + name, { description: help, inputSchema, annotations: { readOnlyHint } }, async args => {
+      if (forwardTool) return forwardTool(prefix + '_' + name, args);
       try { return render(await handler(args)); }
       catch (error) {
         return render({ code: error.status ? error.code : 'LOCAL_SERVICE_ERROR', message: error.status ? error.message : 'The local service could not complete this operation.' }, true);
       }
     });
   };
-  register('capabilities', 'Read the current app, build, connection and operation. No provider call.', empty, bridge.status, true);
+  register('capabilities', 'Read the current app, build, connection and operation. No provider call.', empty, () => bridge.status(), true);
   register('connection', 'Open the returned local URL in the Codex in-app browser. The one-time pairing activates automatically. Never persist the pairing fragment. If the AI cannot establish it, ask the user to open the target app.',
     z.object({ replaceIdle: z.boolean().optional() }).strict(), ({ replaceIdle }) => bridge.connection(appUrl(), replaceIdle === true));
   register(operation, description, z.object({ requestId: z.string().min(1).max(128), input }).strict(), ({ requestId, input: payload }) => bridge.submit(requestId, payload));
@@ -107,6 +107,7 @@ async function startService(workspace, recordFile, identity) {
         } else done();
       });
     });
+    const { preview } = await import('vite');
     previewServer = await preview({
       root,
       logLevel: 'silent',
@@ -172,25 +173,40 @@ async function ensureService(workspace, recordFile, identity) {
   throw new Error('The local MCP service did not start. Check that port ' + port + ' is free and review service.log in this workspace.');
 }
 
-async function runAdapter(workspace, recordFile, identity) {
-  const checkBuild = service => {
-    if (!match(service.record, identity)) throw new Error('BUILD_MISMATCH: Stop the previous idle service with --stop, then reconnect this client.');
-    return service;
-  };
-  checkBuild(await ensureService(workspace, recordFile, identity));
-  const server = new Server({ name: app + '-local-adapter', version: identity.version }, { capabilities: { tools: {} } });
-  function forward(method, invoke) {
-    server.setRequestHandler(method, async request => {
-      const { record, headers } = checkBuild(await ensureService(workspace, recordFile, identity));
-      const client = new Client({ name: app + '-stdio', version: identity.version });
-      await client.connect(new StreamableHTTPClientTransport(serverRoute(record.appUrl, 'server'), { requestInit: { headers } }));
-      try { return await invoke(client, request.params); }
-      finally { await client.close(); }
-    });
+async function runAdapter(workspace, recordFile) {
+  const { version } = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
+  let verifiedBuild;
+  let connecting;
+
+  function connectService() {
+    if (!connecting) {
+      verifiedBuild ??= verifyMcpBuild(root, app).catch(error => {
+        verifiedBuild = undefined;
+        throw error;
+      });
+      connecting = verifiedBuild.then(async identity => {
+        const service = await ensureService(workspace, recordFile, identity);
+        if (!match(service.record, identity)) {
+          throw new Error('BUILD_MISMATCH: Stop the previous idle service with --stop, then reconnect this client.');
+        }
+        return service;
+      }).finally(() => { connecting = undefined; });
+    }
+    return connecting;
   }
-  forward('tools/list', (client, params) => client.listTools(params));
-  forward('tools/call', (client, params) => client.callTool(params));
+
+  async function forwardTool(name, args) {
+    const { record, headers } = await connectService();
+    const client = new Client({ name: app + '-stdio', version });
+    await client.connect(new StreamableHTTPClientTransport(serverRoute(record.appUrl, 'server'), { requestInit: { headers } }));
+    try { return await client.callTool({ name, arguments: args }); }
+    finally { await client.close(); }
+  }
+
+  const server = createApplicationMcp({ version }, undefined, undefined, forwardTool);
   await server.connect(new StdioServerTransport());
+  // Warm the service while the client reads the local tool definitions.
+  void connectService().catch(error => process.stderr.write('FURU MCP startup: ' + error.message + '\n'));
 }
 
 try {
@@ -206,15 +222,15 @@ try {
       for (let i = 0; i < 25 && await readService(record, workspace); i += 1) await delay(200);
       if (await readService(record, workspace)) throw new Error('The local service has not stopped.');
     }
-  } else {
+  } else if (process.argv.includes('--service') || process.argv.includes('--launch')) {
     const identity = await verifyMcpBuild(root, app);
     if (process.argv.includes('--service')) await startService(workspace, record, identity);
     else if (process.argv.includes('--launch')) {
       const service = await ensureService(workspace, record, identity);
       if (!match(service.record, identity)) throw new Error('BUILD_MISMATCH: Stop the previous idle service with --stop, then launch again.');
       process.stdout.write(service.record.appUrl + '\n');
-    } else await runAdapter(workspace, record, identity);
-  }
+    }
+  } else await runAdapter(workspace, record);
 } catch (error) {
   process.stderr.write('FURU MCP startup: ' + error.message + '\n');
   process.exitCode = 1;

@@ -1,6 +1,6 @@
 ﻿[CmdletBinding()]
 param(
-    [ValidateSet('Menu','Start','Stop','Check','Update','Stdio')]
+    [ValidateSet('Menu','Start','Stop','Check','Update','Stdio','RegisterCodex')]
     [string] $Action = 'Menu',
     [switch] $NoBrowser
 )
@@ -100,7 +100,8 @@ if ($Action -eq 'Menu') {
     Write-Host '2) Check for an application update'
     Write-Host '3) Update the application'
     Write-Host '4) Stop the local MCP service'
-    $Action = @{ '1'='Start'; '2'='Check'; '3'='Update'; '4'='Stop' }[(Read-Host 'Select 1-4')]
+    Write-Host '5) Register this app with Codex'
+    $Action = @{ '1'='Start'; '2'='Check'; '3'='Update'; '4'='Stop'; '5'='RegisterCodex' }[(Read-Host 'Select 1-5')]
     if (!$Action) { exit 0 }
 }
 
@@ -110,6 +111,11 @@ if ($Action -ne 'Check') {
     $node = & (Join-Path $sourceRoot 'scripts\start-windows.ps1') -NodePathOnly 6>$null
     if (!$node -or !(Test-Path -LiteralPath $node -PathType Leaf)) { throw 'The local Node.js runtime is unavailable.' }
     $env:Path = (Split-Path $node) + ';' + $env:Path
+}
+if ($Action -eq 'RegisterCodex') {
+    $codex = Get-Command codex -CommandType Application -ErrorAction Stop | Select-Object -First 1
+    & (Join-Path $PSScriptRoot 'register-codex.ps1') -Codex $codex.Source -Id $config.id -Node $node -Entry (Join-Path $sourceRoot 'Launch-Codex-MCP.mjs')
+    exit 0
 }
 if ($Action -eq 'Stdio') {
     # JSON-RPC uses UTF-8 over the caller's original standard handles.
