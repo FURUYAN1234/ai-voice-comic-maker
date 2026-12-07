@@ -51,7 +51,10 @@ export function createImageUpload(tempRoot) {
   return (req, res, next) => upload(req, res, error => {
     if (!error && req.file) {
       try {
-        if (!hasAllowedImageContent(req.file)) {
+        // Enforce the inclusive byte limit even when the multipart parser accepts equality.
+        if (req.file.size > MAX_UPLOAD_BYTES) {
+          error = new multer.MulterError('LIMIT_FILE_SIZE', req.file.fieldname);
+        } else if (!hasAllowedImageContent(req.file)) {
           error = Object.assign(new Error('UNSUPPORTED_IMAGE_CONTENT'), { status: 415 });
         }
       } catch {
