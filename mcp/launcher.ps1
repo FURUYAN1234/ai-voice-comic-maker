@@ -1,6 +1,6 @@
 ﻿[CmdletBinding()]
 param(
-    [ValidateSet('Menu','Start','Stop','Check','Update')]
+    [ValidateSet('Menu','Start','Stop','Check','Update','Stdio')]
     [string] $Action = 'Menu',
     [switch] $NoBrowser
 )
@@ -106,6 +106,26 @@ if ($Action -eq 'Menu') {
 
 $appRoot = Get-ActiveRoot
 $version = Read-Version $appRoot
+if ($Action -ne 'Check') {
+    $node = & (Join-Path $sourceRoot 'scripts\start-windows.ps1') -NodePathOnly 6>$null
+    if (!$node -or !(Test-Path -LiteralPath $node -PathType Leaf)) { throw 'The local Node.js runtime is unavailable.' }
+    $env:Path = (Split-Path $node) + ';' + $env:Path
+}
+if ($Action -eq 'Stdio') {
+    # JSON-RPC uses UTF-8 over the caller's original standard handles.
+    $start = New-Object System.Diagnostics.ProcessStartInfo
+    $start.UseShellExecute = $false
+    $start.FileName = $node
+    $start.Arguments = '"' + (Join-Path $sourceRoot 'Launch-Codex-MCP.mjs') + '"'
+    $start.WorkingDirectory = $sourceRoot
+    $child = [System.Diagnostics.Process]::Start($start)
+    try {
+        $child.WaitForExit()
+        exit $child.ExitCode
+    } finally {
+        $child.Dispose()
+    }
+}
 if ($Action -in @('Check','Update')) {
     $latest = Get-Release
     Write-Host ('Installed v' + $version + ' / Latest v' + $latest.Version)

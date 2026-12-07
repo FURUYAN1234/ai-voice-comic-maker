@@ -1,4 +1,6 @@
-﻿$ErrorActionPreference = 'Stop'
+﻿param([switch]$NodePathOnly)
+
+$ErrorActionPreference = 'Stop'
 # A caller using PowerShell 7 may pass a module path that omits Windows PowerShell's built-ins.
 # This only changes this launcher process, never the user's saved environment.
 $env:PSModulePath = (Join-Path $PSHOME 'Modules') + ';' + $env:PSModulePath
@@ -120,6 +122,7 @@ try {
     New-Item -ItemType Directory -Force -Path $runtime | Out-Null
     $lock = Enter-SetupLock (Join-Path $runtime 'node-install.lock')
     try { $node = Get-LocalNode $runtime } finally { $lock.Dispose() }
+    if ($NodePathOnly) { return $node }
     $bin = Split-Path $node
     $env:Path = $bin + ';' + $env:Path
     $npm = Join-Path $bin 'node_modules\npm\bin\npm-cli.js'

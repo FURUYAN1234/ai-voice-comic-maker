@@ -1,6 +1,6 @@
 {
   "app": "AI Voice Comic Maker",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "stem": "short-movie",
   "manual": [
     {
@@ -32,7 +32,7 @@
       "blocks": [
         [
           "text",
-          "GitHubからZIPを取得してフォルダー全体を展開し、start_ai-voice-comic-maker.batを実行します。ローカル画面は127.0.0.1:5174、動画処理APIは127.0.0.1:3001を使います。起動ログでエラーを確認します。"
+          "初回は、インターネットに接続してソースZIPをすべて展開し、start_ai-voice-comic-maker.bat をダブルクリックします。バッチがNode.js・アプリの依存関係・MCP接続用のビルドを準備して、アプリを開きます。 このとき、VOICEVOX EngineとSupertonic 3も必要に応じて準備します。 ローカル画面は127.0.0.1:5174、動画処理APIは127.0.0.1:3001を使います。"
         ],
         [
           "text",
@@ -205,5 +205,6 @@
         ]
       ]
     }
-  ]
+  ],
+  "editionDate": "2026年12月7日"
 }

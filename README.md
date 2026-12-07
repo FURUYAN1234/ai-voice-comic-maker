@@ -15,7 +15,7 @@ Read the Japanese A4 guides from the app header; each opens in a separate tab an
 **Gemini model route / Geminiモデル候補**: `gemini-3.8-flash` → `gemini-3.6-flash` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite`. Explicit stable IDs avoid the December 1, 2026 redirects; image-generation models keep their dedicated routes. / 2026年12月1日の旧モデル自動転送に依存しないよう、現行GAモデルを明示します。画像生成は専用のモデル経路を使います。
 
 Pronunciation assistance uses `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite`. / 発音補助は `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` の順です。
-  <img src="https://img.shields.io/badge/version-2.0.0-blue.svg" alt="Version">
+  <img src="https://img.shields.io/badge/version-2.0.1-blue.svg" alt="Version">
   <img src="https://img.shields.io/badge/license-FURU%20Terms-blue.svg" alt="License">
   <img src="https://img.shields.io/badge/Remotion-4.0-blue.svg" alt="Remotion">
   <img src="https://img.shields.io/badge/AI-Gemini%20%2F%20OpenAI-orange.svg" alt="AI">
@@ -24,18 +24,18 @@ Pronunciation assistance uses `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite
 
 # AI Voice Comic Maker / AI音声コミックメーカー
 
-[Release notes / 更新内容](docs/releases/v2.0.0.md)
+[Release notes / 更新内容](docs/releases/v2.0.1.md)
 
 [![Download the Windows local app ZIP / Windows用ローカルアプリZIPをダウンロード](docs/assets/local-download-banner.png)](https://github.com/FURUYAN1234/ai-voice-comic-maker/archive/refs/heads/master.zip)
 
-**Local app ZIP / ローカルアプリZIP:** Download and extract the entire ZIP, then double-click `start_ai-voice-comic-maker.bat` on Windows. Install Node.js and use VOICEVOX or Supertonic 3 (Python required for Supertonic 3). Internet access and the selected provider's API key are required for AI API features; API charges are separate. / ZIP全体をダウンロードしてすべて展開し、Windowsで `start_ai-voice-comic-maker.bat` をダブルクリックします。Node.jsと、VOICEVOXまたはSupertonic 3が必要です（Supertonic 3にはPythonも必要です）。AIのAPI機能にはインターネット接続と利用する事業者のAPIキーが必要で、API利用料金は別途かかります。
+**Local app ZIP / ローカルアプリZIP:** Download and extract the entire ZIP, then double-click `start_ai-voice-comic-maker.bat` on Windows. The launcher prepares Node.js, MCP, VOICEVOX Engine and Supertonic 3 as needed. Internet access and the selected provider's API key are required for AI API features; API charges are separate. / ZIP全体をダウンロードしてすべて展開し、Windowsで `start_ai-voice-comic-maker.bat` をダブルクリックします。初回はバッチがNode.jsとMCP、VOICEVOX Engine、Supertonic 3を必要に応じて準備します。AIのAPI機能にはインターネット接続と利用する事業者のAPIキーが必要で、API利用料金は別途かかります。
 
 This app renders video on your PC; GitHub Pages is a guide, not the running application. / 動画はPC上で処理します。GitHub Pagesは案内ページで、アプリの実行画面ではありません。
 
 
 > **MIT License; your outputs remain yours.** You may use, modify, redistribute and sell the app, including in paid products and services, without individual permission from FURU. Retain the copyright and MIT license notices in copies or substantial portions of the software. External API fees and third-party terms are separate. / **アプリはMITライセンス。成果物の権利は従来どおり利用者に帰属します。** アプリの利用・改変・再配布・販売、有料商品やサービスへの組み込みに、FURUへの個別許可は不要です。ソフトウェアの複製または重要な部分には著作権表示とMITの許諾表示を残してください。外部API料金と第三者の条件は別です。
 
-v2.0.0 — AI-driven 4-koma manga voiceover and video generation tool using Dual API Engine (Gemini & OpenAI) / Dual API Engine (Gemini & OpenAI) を使用したAI駆動の4コマ漫画フルボイス動画自動生成ツール
+v2.0.1 — AI-driven 4-koma manga voiceover and video generation tool using Dual API Engine (Gemini & OpenAI) / Dual API Engine (Gemini & OpenAI) を使用したAI駆動の4コマ漫画フルボイス動画自動生成ツール
 
 [!['ChatGPT Image 2026年6月25日 22_19_30'](https://github.com/user-attachments/assets/d850ac7f-aa1c-40cc-a378-b8c6673c726c)](https://youtu.be/pqYVxUUg0Cs?si=27g1I3tO2EuZkOuxJ)
 
@@ -225,6 +225,16 @@ The browser will open `http://localhost:5174` automatically. / ブラウザが `
 ### 🔑 About API Keys / APIキーについて
 - A Gemini API Key or OpenAI API Key is required. / [Google AI Studio](https://aistudio.google.com/) で取得した Gemini APIキー、または [OpenAI](https://platform.openai.com/api-keys) の APIキー が必要です。
 
+### Build from the command line / ソースから手動でビルドする
+
+For a development build with Node.js installed, install dependencies from both lockfiles and build the app. / Node.jsを使って開発する場合は、ソースの展開先で本体とMCPの依存関係を入れ、ビルドします。
+
+```powershell
+npm ci
+npm --prefix mcp ci
+npm run build
+```
+
 ## 💻 Tech Stack / 技術スタック
 - **Frontend**: React / Remotion / **フロントエンド**：React／Remotion
 - **Bundler**: Vite / **ビルドツール**：Vite
@@ -337,6 +347,13 @@ A tool that generates seamless 360-degree spatial backgrounds to provide backgro
 | AI Tracer Nazori-kun / AIトレーサー なぞり君 | Replay inking and original-color fills in a browser / ブラウザーでペン入れと元色の彩色を再生 | [Web app / 公開アプリ](https://furuyan1234.github.io/ai-tracer-nazori-kun/) · [GitHub](https://github.com/FURUYAN1234/ai-tracer-nazori-kun) · [Guide / 解説](https://note.com/happy_duck780/n/n75301de9493a) |
 
 ## 🔄 ChangeLog / 更新履歴
+
+### v2.0.1 (2026-12-07)
+
+On Windows, `start_ai-voice-comic-maker.bat` prepares Node.js, app dependencies and the MCP build. Codex can use the same runtime via the Windows MCP guide. The launcher also prepares VOICEVOX Engine and Supertonic 3.
+
+Windowsでは `start_ai-voice-comic-maker.bat` がNode.js・アプリの依存関係・MCP接続用のビルドを準備します。CodexもMCP導入ガイドの登録例から同じ実行環境を利用できます。初回にはVOICEVOX EngineとSupertonic 3も準備します。
+
 
 ### v2.0.0 (2026-11-28)
 
