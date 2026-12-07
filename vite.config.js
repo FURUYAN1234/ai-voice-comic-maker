@@ -1,6 +1,6 @@
 import { furuMcpBuild } from './mcp/build.mjs';
 import { webSecurity } from './scripts/web-security.mjs';
-import { defineConfig } from 'vite';
+import { defineConfig, normalizePath } from 'vite';
 import react from '@vitejs/plugin-react';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,8 +34,17 @@ function publicBuildAllowlist() {
   };
 }
 
+const privateProjectMedia = {
+  name: 'private-project-media',
+  config({ root }) {
+    // An extracted checkout may itself be under Windows AppData/Local/Temp.
+    const project = normalizePath(path.resolve(root ?? '.')).replace(/[\\*?[\]{}()!+@]/g, '\\$&');
+    return { server: { fs: { deny: [`${project}/**/temp/**`, `${project}/**/out/**`] } } };
+  },
+};
+
 export default defineConfig(({ command, isPreview }) => ({
-  plugins: [webSecurity({ connectSources: [] }), furuMcpBuild("ai-voice-comic-maker", 45935), react(), publicBuildAllowlist()],
+  plugins: [webSecurity({ connectSources: [] }), furuMcpBuild("ai-voice-comic-maker", 45935), react(), publicBuildAllowlist(), privateProjectMedia],
   // Legacy public runtime files stay on disk, but are never served or copied.
   publicDir: false,
   base: command === 'build' || isPreview ? '/ai-voice-comic-maker/' : '/',
@@ -45,7 +54,7 @@ export default defineConfig(({ command, isPreview }) => ({
     strictPort: true,
     fs: {
       deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.runtime/**',
-        '**/temp/**', '**/out/**', '**/public/panels/**', '**/public/voiceover/**', '**/public/audio/**'],
+        '**/public/panels/**', '**/public/voiceover/**', '**/public/audio/**'],
     },
     // バックエンドAPIへのプロキシ設定
     proxy: {

@@ -76,8 +76,13 @@ test('local Vite blocks direct private file URLs while proxy handshake/upload/me
   app.post('/api/upload', createImageUpload(path.join(dir, 'upload')), (req, res) => res.json({ size: req.file.size }));
   app.get('/api/video/fixture', (req, res) => res.sendFile(path.join(dir, 'out/video.mp4')));
   const url = `http://127.0.0.1:${port}`;
+  const page = await fetch(url);
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /<title>Local fixture<\/title>/);
   for (const relative of ['public/panels/old.png', 'public/voiceover/old.wav', 'public/audio/old.wav',
     '.runtime/panels/new.png', '.runtime/audio/new.wav', 'temp/source.png', 'out/video.mp4',
+    `@fs/${path.join(dir, 'temp/source.png').replaceAll('\\', '/')}`,
+    `@fs/${path.join(dir, 'out/video.mp4').replaceAll('\\', '/')}`,
     `@fs/${path.join(dir, '.runtime/panels/new.png').replaceAll('\\', '/')}`]) {
     const response = await fetch(`${url}/${relative}`);
     assert.equal(response.status, 403, relative);
