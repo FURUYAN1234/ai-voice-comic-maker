@@ -1,8 +1,17 @@
 // Snapshot of maintained model options for standalone releases.
 export default {
-  "priceSnapshotDate": "2026-11-18",
+  "priceSnapshotDate": "2026-12-12",
   "priceSnapshotSource": "https://developers.openai.com/api/docs/pricing",
   "models": [
+    {
+      "id": "gpt-6.3-astra",
+      "label": "GPT-6.3 Astra",
+      "group": "GPT-6.3",
+      "description": "複雑な指示や画像の精査に対応",
+      "inputPriceUsdPerM": 8,
+      "outputPriceUsdPerM": 40,
+      "comparisonNote": "Standard短コンテキストの単価です。入力が272,000トークンを超えると長コンテキスト料金が適用されます。"
+    },
     {
       "id": "gpt-6.2-astra",
       "label": "GPT-6.2 Astra",
@@ -62,8 +71,8 @@ export default {
       "label": "GPT-5.6 Sol",
       "group": "GPT-5.6",
       "description": "高い構成力を保ちつつAstraより節約",
-      "inputPriceUsdPerM": 4,
-      "outputPriceUsdPerM": 20,
+      "inputPriceUsdPerM": 5,
+      "outputPriceUsdPerM": 30,
       "comparisonNote": "Astraより抑えつつ、複雑な構成や推論を重視したい場合に向きます。"
     },
     {

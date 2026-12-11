@@ -19,12 +19,12 @@ test('pronunciation uses the maintained lightweight route with complete JSON and
  await assert.rejects(()=>contract.lookupOpenAIPronunciations(client,'Orion'),/incomplete/);
 });
 test('Luna first and compatible request with unchanged legacy options',()=>{
- assert.equal(OPENAI_TEXT_MODELS.length,10);
+ assert.equal(OPENAI_TEXT_MODELS.length,11);
  assert.ok(OPENAI_TEXT_MODELS.every(id=>!/^gpt-4/.test(id)));
- assert.equal(OPENAI_TEXT_MODELS[0],'gpt-6.2-astra');
+ assert.equal(OPENAI_TEXT_MODELS[0],'gpt-6.3-astra');
  assert.equal(DEFAULT_OPENAI_MODEL,'gpt-6-luna');
  assert.equal(fallbackModels()[0],DEFAULT_OPENAI_MODEL);
- assert.equal(OPENAI_MODEL_OPTIONS.length,10);
+ assert.equal(OPENAI_MODEL_OPTIONS.length,11);
  for(const model of OPENAI_TEXT_MODELS.filter(id=>/^gpt-(6|5\.6)/.test(id))) assert.deepEqual(chatOptions(model),{max_completion_tokens:32768});
  assert.deepEqual(chatOptions('gpt-6.1-sol'),{max_completion_tokens:32768});
  assert.deepEqual(chatOptions('gpt-4.1',{temperature:0.1}),{temperature:0.1});
@@ -34,7 +34,7 @@ test('Terra is selectable at official standard pricing and falls only to lower m
  assert.equal(terra?.label,'GPT-6.1 Terra');
  assert.equal(terra?.inputPriceUsdPerM,1);
  assert.equal(terra?.outputPriceUsdPerM,5);
- assert.equal(OPENAI_MODEL_PRICE_SNAPSHOT_DATE,'2026-11-18');
+ assert.equal(OPENAI_MODEL_PRICE_SNAPSHOT_DATE,'2026-12-12');
  assert.deepEqual(fallbackModels('gpt-6.1-sol').slice(0,3),['gpt-6.1-sol','gpt-6.1-terra','gpt-6-sol']);
  assert.equal(fallbackModels('gpt-6.1-terra')[0],'gpt-6.1-terra');
  assert.equal(fallbackModels('gpt-6.1-terra').includes('gpt-6.1-sol'),false);

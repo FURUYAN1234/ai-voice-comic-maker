@@ -1,6 +1,6 @@
 {
   "app": "AI Voice Comic Maker",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "stem": "short-movie",
   "manual": [
     {
@@ -135,7 +135,7 @@
         ],
         [
           "text",
-          "OpenAIの既定はgpt-6-luna。GPT-6.2 Sol／Astraは解析・校正の選択肢にあります。選択後、、選択・試行・採用を確認します。未知の英単語の発音補助はgpt-6-lunaの単一モデルで、失敗時は辞書のみで続けログへ表示します。"
+          "OpenAIの既定はgpt-6-luna。GPT-6.3 Astraなどを解析・校正に選べます。選択・試行・採用を確認します。未知の英単語の発音補助はgpt-6-lunaの単一モデルで、失敗時は辞書のみで続けログへ表示します。"
         ],
         [
           "text",
@@ -206,5 +206,5 @@
       ]
     }
   ],
-  "editionDate": "2026年12月7日"
+  "editionDate": "2026年12月12日"
 }

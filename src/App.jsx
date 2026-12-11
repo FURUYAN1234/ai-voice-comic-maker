@@ -22,7 +22,7 @@ import { GEMINI_TITLE_VOICE, GEMINI_VOICES, getGeminiVoiceAssignments, isGeminiP
 import { OPENAI_MODEL_OPTIONS, OPENAI_MODEL_PRICE_SNAPSHOT_DATE, OPENAI_PRONUNCIATION_MODEL, DEFAULT_OPENAI_MODEL, fallbackModels } from '../openai-chat-contract.js';
 import React, { useState, useEffect } from 'react';
 
-const SYSTEM_VERSION = '2.0.1';
+const SYSTEM_VERSION = '2.0.2';
 const DEBUG_MODE = false;
 
 // タイトルを「」で囲むヘルパー（すでに囲まれていたら二重にしない）
@@ -632,7 +632,7 @@ export default function App() {
         <small className="openai-model-help">{OPENAI_MODEL_OPTIONS.find(model => model.id === openaiModel)?.description}<br/>入力 ${OPENAI_MODEL_OPTIONS.find(model => model.id === openaiModel)?.inputPriceUsdPerM} / 出力 ${OPENAI_MODEL_OPTIONS.find(model => model.id === openaiModel)?.outputPriceUsdPerM} per 1M tokens</small>
         <p className="openai-model-help">選択: {openaiModel} / 試行: {modelStatus?.attempted?.join(' → ') || 'なし'} / 採用: {modelStatus?.adopted || '未採用'}</p>
         {modelStatus && <p className="openai-model-help">校正の試行: {modelStatus.correctionAttempted?.join(' → ') || 'なし'} / 採用: {modelStatus.correctionAdopted || '未採用'}</p>}
-        <details className="openai-model-help"><summary>Model Chain / 料金</summary><p>画像解析・校正: {fallbackModels(openaiModel).join(' → ')}</p><p>未知の英単語の発音補助: {OPENAI_PRONUNCIATION_MODEL}（単一モデル）。失敗時は辞書のみで続行し、処理ログに表示します。</p><p>入力/出力 USD per 1M tokens。推論トークン・校正回数で総額は変わります。価格確認日: {OPENAI_MODEL_PRICE_SNAPSHOT_DATE}。</p></details>
+        <details className="openai-model-help"><summary>Model Chain / 料金</summary><p>画像解析・校正: {fallbackModels(openaiModel).join(' → ')}</p><p>未知の英単語の発音補助: {OPENAI_PRONUNCIATION_MODEL}（単一モデル）。失敗時は辞書のみで続行し、処理ログに表示します。</p><p>入力/出力 USD per 1M tokens。推論トークン・校正回数で総額は変わります。価格確認日: {OPENAI_MODEL_PRICE_SNAPSHOT_DATE}。</p>{openaiModel === 'gpt-6.3-astra' && <p>入力272,000トークン超では、要求全体に入力 $16 / キャッシュ読取 $0.80 / 出力 $60（USD/100万トークン）が適用されます。</p>}</details>
       </div>}
 
 
