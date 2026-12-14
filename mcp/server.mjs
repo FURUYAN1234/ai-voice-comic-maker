@@ -222,7 +222,11 @@ try {
   await mkdir(directory, { recursive: true, mode: 0o700 });
   const workspace = await realpath(directory);
   const record = path.join(workspace, 'local-service.json');
-  if (process.argv.includes('--stop')) {
+  if (process.argv.includes('--running-url')) {
+    const service = await readService(record, workspace);
+    const { version } = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
+    if (service?.record.version === version) process.stdout.write(service.record.appUrl + '\n');
+  } else if (process.argv.includes('--stop')) {
     const service = await readService(record, workspace);
     if (service) {
       const res = await fetch(serverRoute(service.record.appUrl, 'stop'), { method: 'POST', headers: service.headers, signal: AbortSignal.timeout(5000) });

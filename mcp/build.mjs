@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { makeSkillArchive } from './skill-archive.mjs';
+import { installLocalLaunchStatus } from '../scripts/reopen-local.mjs';
 
 const stampName = 'furu-mcp-build.json';
 
@@ -66,6 +67,7 @@ export function furuMcpBuild(app, connectionPort) {
       this.emitFile({ type: 'asset', fileName: archive, source: await makeSkillArchive(config.root) });
     },
     configureServer(server) {
+      installLocalLaunchStatus(server, app);
       server.middlewares.use(async (req, res, next) => {
         if (req.method !== 'GET' || req.url?.split('?')[0] !== server.config.base + archive) return next();
         try {

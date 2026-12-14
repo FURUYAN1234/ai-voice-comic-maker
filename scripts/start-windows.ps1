@@ -123,6 +123,10 @@ try {
     $lock = Enter-SetupLock (Join-Path $runtime 'node-install.lock')
     try { $node = Get-LocalNode $runtime } finally { $lock.Dispose() }
     if ($NodePathOnly) { return $node }
+    . (Join-Path $PSScriptRoot 'reopen-local.ps1')
+    $localUrl = 'http://127.0.0.1:5174/'
+    $standardLaunch = $args -notcontains '--mcp'
+    if ($standardLaunch -and (Open-RunningLocalApp $root $node 'ai-voice-comic-maker' $localUrl)) { exit 0 }
     $bin = Split-Path $node
     $env:Path = $bin + ';' + $env:Path
     $npm = Join-Path $bin 'node_modules\npm\bin\npm-cli.js'
@@ -146,8 +150,11 @@ if (!browser.path || !existsSync(browser.path)) {
         if ($LASTEXITCODE -ne 0) { throw 'The MP4 rendering browser could not be prepared. Check the connection and run the batch again.' }
         Initialize-McpBuild $root $node $npm
     } finally { $lock.Dispose() }
+    if ($standardLaunch -and (Open-RunningLocalApp $root $node 'ai-voice-comic-maker' $localUrl)) { exit 0 }
     & (Join-Path $PSScriptRoot 'start-voice-comic.cmd') @args
-    exit $LASTEXITCODE
+    $launchExit = $LASTEXITCODE
+    if ($launchExit -ne 0 -and $standardLaunch -and (Open-RunningLocalApp $root $node 'ai-voice-comic-maker' $localUrl)) { exit 0 }
+    exit $launchExit
 } catch {
     [Console]::Error.WriteLine($_.Exception.Message)
     exit 1
