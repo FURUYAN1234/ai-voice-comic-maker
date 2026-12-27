@@ -1,6 +1,6 @@
 {
   "app": "AI Voice Comic Maker",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "stem": "short-movie",
   "manual": [
     {
@@ -139,7 +139,7 @@
         ],
         [
           "text",
-          "Geminiの文章・画像解析はgemini-3.8-flash → gemini-3.6-flash → gemini-3.5-flash-lite → gemini-3.1-flash-lite。発音補助はgemini-3.5-flash-lite → gemini-3.1-flash-liteです。"
+          "Geminiの文章・画像解析はgemini-helium → gemini-3.6-flash → gemini-3.5-flash-lite → gemini-3.1-flash-lite。発音補助はgemini-3.5-flash-lite → gemini-3.1-flash-liteです。"
         ]
       ]
     },
@@ -206,5 +206,5 @@
       ]
     }
   ],
-  "editionDate": "2026年12月14日"
+  "editionDate": "2026年12月27日"
 }

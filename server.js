@@ -1798,8 +1798,8 @@ const AI_TIMEOUTS = {
 const AI_MODELS = {
   gemini: {
     // テキスト生成・画像解析共通: 現行GAモデル順
-    text:  ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
-    vision: ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
+    text:  ['gemini-helium', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
+    vision: ['gemini-helium', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
     // 発音推定用（軽量タスク）
     lite:  ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
   },

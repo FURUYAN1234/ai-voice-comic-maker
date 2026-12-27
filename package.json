@@ -1,15 +1,15 @@
 {
   "name": "ai-voice-comic-maker",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "Drop a 4-koma manga image, get a fully voiced short video automatically. / 4コマ漫画画像をドロップするだけ。AIが全自動でフルボイスショート動画を生成します。",
   "type": "module",
   "license": "MIT",
   "private": false,
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
-    "@remotion/bundler": "4.0.549",
-    "@remotion/cli": "4.0.549",
-    "@remotion/renderer": "4.0.549",
+    "@remotion/bundler": "4.0.551",
+    "@remotion/cli": "4.0.551",
+    "@remotion/renderer": "4.0.551",
     "cors": "^2.8.5",
     "dotenv": "^17.3.1",
     "express": "^5.1.0",
@@ -18,7 +18,7 @@
     "openai": "^6.38.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "remotion": "4.0.549",
+    "remotion": "4.0.551",
     "sharp": "0.35.5"
   },
   "devDependencies": {
@@ -27,7 +27,7 @@
     "@vitejs/plugin-react": "^4.5.2",
     "concurrently": "^9.1.2",
     "gh-pages": "6.3.0",
-    "vite": "6.4.5"
+    "vite": "6.4.6"
   },
   "overrides": {
     "zod": "4.6.6",

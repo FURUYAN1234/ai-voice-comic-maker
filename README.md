@@ -12,10 +12,10 @@ Read the Japanese A4 guides from the app header; each opens in a separate tab an
 
 <p align="center">
 
-**Gemini model route / Geminiモデル候補**: `gemini-3.8-flash` → `gemini-3.6-flash` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite`. Explicit stable IDs avoid the December 1, 2026 redirects; image-generation models keep their dedicated routes. / 2026年12月1日の旧モデル自動転送に依存しないよう、現行GAモデルを明示します。画像生成は専用のモデル経路を使います。
+**Gemini model route / Geminiモデル候補**: `gemini-helium` → `gemini-3.6-flash` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite`. Explicit stable IDs avoid the December 1, 2026 redirects; image-generation models keep their dedicated routes. / 2026年12月1日の旧モデル自動転送に依存しないよう、現行GAモデルを明示します。画像生成は専用のモデル経路を使います。
 
 Pronunciation assistance uses `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite`. / 発音補助は `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` の順です。
-  <img src="https://img.shields.io/badge/version-2.0.3-blue.svg" alt="Version">
+  <img src="https://img.shields.io/badge/version-2.0.4-blue.svg" alt="Version">
   <img src="https://img.shields.io/badge/license-FURU%20Terms-blue.svg" alt="License">
   <img src="https://img.shields.io/badge/Remotion-4.0-blue.svg" alt="Remotion">
   <img src="https://img.shields.io/badge/AI-Gemini%20%2F%20OpenAI-orange.svg" alt="AI">
@@ -24,7 +24,7 @@ Pronunciation assistance uses `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite
 
 # AI Voice Comic Maker / AI音声コミックメーカー
 
-[Release notes / 更新内容](docs/releases/v2.0.3.md)
+[Release notes / 更新内容](docs/releases/v2.0.4.md)
 
 [![Download the Windows local app ZIP / Windows用ローカルアプリZIPをダウンロード](docs/assets/local-download-banner.png)](https://github.com/FURUYAN1234/ai-voice-comic-maker/archive/refs/heads/master.zip)
 
@@ -35,7 +35,7 @@ This app renders video on your PC; GitHub Pages is a guide, not the running appl
 
 > **MIT License; your outputs remain yours.** You may use, modify, redistribute and sell the app, including in paid products and services, without individual permission from FURU. Retain the copyright and MIT license notices in copies or substantial portions of the software. External API fees and third-party terms are separate. / **アプリはMITライセンス。成果物の権利は従来どおり利用者に帰属します。** アプリの利用・改変・再配布・販売、有料商品やサービスへの組み込みに、FURUへの個別許可は不要です。ソフトウェアの複製または重要な部分には著作権表示とMITの許諾表示を残してください。外部API料金と第三者の条件は別です。
 
-v2.0.3 — AI-driven 4-koma manga voiceover and video generation tool using Dual API Engine (Gemini & OpenAI) / Dual API Engine (Gemini & OpenAI) を使用したAI駆動の4コマ漫画フルボイス動画自動生成ツール
+v2.0.4 — AI-driven 4-koma manga voiceover and video generation tool using Dual API Engine (Gemini & OpenAI) / Dual API Engine (Gemini & OpenAI) を使用したAI駆動の4コマ漫画フルボイス動画自動生成ツール
 
 [!['ChatGPT Image 2026年6月25日 22_19_30'](https://github.com/user-attachments/assets/d850ac7f-aa1c-40cc-a378-b8c6673c726c)](https://youtu.be/pqYVxUUg0Cs?si=27g1I3tO2EuZkOuxJ)
 
@@ -79,7 +79,7 @@ The current release is **v2.0.0**. It runs locally with a Vite UI, a Node/Expres
 * **Ports / ポート**: The UI uses `http://127.0.0.1:5174/`; the backend API uses `http://127.0.0.1:3001/`. / UI は `http://127.0.0.1:5174/`、バックエンドAPIは `http://127.0.0.1:3001/` を使用します。
 * **Japanese TTS routing / 日本語TTSルーティング**: Auto mode prefers VOICEVOX on `localhost:50021` and falls back to Supertonic 3 on `localhost:7789` when VOICEVOX is unavailable. Manual VOICEVOX / Supertonic 3 selection is also preserved through analysis and rendering. / Autoモードでは `localhost:50021` のVOICEVOXを優先し、使えない場合は `localhost:7789` のSupertonic 3へフォールバックします。手動選択したVOICEVOX / Supertonic 3も解析からレンダリングまで保持します。
 * **Status checks / 状態確認**: The backend exposes health checks for local engines such as `/api/voicevox/status` and `/api/supertonic/status`, then writes the selected engine into the Remotion render payload. / バックエンドは `/api/voicevox/status` や `/api/supertonic/status` でローカル音声エンジンを確認し、選択されたエンジンをRemotionレンダリング用データへ渡します。
-* **AI fallback / AIフォールバック**: Gemini text/vision uses the `gemini-3.8-flash` family fallback chain, while OpenAI uses `gpt-6.2-astra` → `gpt-6-astra` → `gpt-6.2-sol` → `gpt-6.1-sol` → `gpt-6.1-terra` → `gpt-6-sol` → `gpt-5.6-sol` → `gpt-5.6-terra` → `gpt-6-luna` → `gpt-5.6-luna`. / Geminiのテキスト/画像解析は `gemini-3.8-flash` 系のフォールバックチェーンを使い、OpenAIは `gpt-6.2-astra` → `gpt-6-astra` → `gpt-6.2-sol` → `gpt-6.1-sol` → `gpt-6.1-terra` → `gpt-6-sol` → `gpt-5.6-sol` → `gpt-5.6-terra` → `gpt-6-luna` → `gpt-5.6-luna` の順に切り替えます。
+* **AI fallback / AIフォールバック**: Gemini text/vision uses the fallback chain starting with `gemini-helium`, while OpenAI uses `gpt-6.2-astra` → `gpt-6-astra` → `gpt-6.2-sol` → `gpt-6.1-sol` → `gpt-6.1-terra` → `gpt-6-sol` → `gpt-5.6-sol` → `gpt-5.6-terra` → `gpt-6-luna` → `gpt-5.6-luna`. / Geminiのテキスト/画像解析は `gemini-helium` 系のフォールバックチェーンを使い、OpenAIは `gpt-6.2-astra` → `gpt-6-astra` → `gpt-6.2-sol` → `gpt-6.1-sol` → `gpt-6.1-terra` → `gpt-6-sol` → `gpt-5.6-sol` → `gpt-5.6-terra` → `gpt-6-luna` → `gpt-5.6-luna` の順に切り替えます。
 
 ## ✨ Features / 機能
 
@@ -135,7 +135,7 @@ All model lists are centralized in `AI_MODELS` in `server.js` and `openai-chat-c
 ### Gemini API Fallback Pipeline (画像解析 / Vision Analysis):
 | Priority / 優先度 | Model / モデル | Use / 用途 |
 |--------|---------|------|
-| Primary | `gemini-3.8-flash` | Text and vision / 文章・画像解析 |
+| Primary | `gemini-helium` | Text and vision / 文章・画像解析 |
 | Backup 1 | `gemini-3.6-flash` | Alternative / 代替候補 |
 | Backup 2 | `gemini-3.5-flash-lite` | Lower-cost fallback / 低コスト候補 |
 | Fallback | `gemini-3.1-flash-lite` | Final fallback / 最終候補 |
@@ -157,7 +157,7 @@ All model lists are centralized in `AI_MODELS` in `server.js` and `openai-chat-c
 ### Gemini API Fallback Pipeline (テキスト生成 / Text Generation):
 | Priority / 優先度 | Model / モデル | Use / 用途 |
 |--------|---------|------|
-| Primary | `gemini-3.8-flash` | Text and vision / 文章・画像解析 |
+| Primary | `gemini-helium` | Text and vision / 文章・画像解析 |
 | Backup 1 | `gemini-3.6-flash` | Alternative / 代替候補 |
 | Backup 2 | `gemini-3.5-flash-lite` | Lower-cost fallback / 低コスト候補 |
 | Fallback | `gemini-3.1-flash-lite` | Final fallback / 最終候補 |
@@ -239,7 +239,7 @@ npm run build
 - **Frontend**: React / Remotion / **フロントエンド**：React／Remotion
 - **Bundler**: Vite / **ビルドツール**：Vite
 - **Backend**: Node.js / Express / バックエンド：Node.js／Express。
-- **AI**: Google GenAI SDK (Gemini 3.8 Flash / 3.6 Flash / 3.5 Flash-Lite / 3.1 Flash-Lite) / OpenAI SDK (gpt-6.1-sol / gpt-6-luna) / AI：Google GenAI SDK（Gemini 3.8 Flash／3.6 Flash／3.5 Flash-Lite／3.1 Flash-Lite）とOpenAI SDK（gpt-6.1-sol／gpt-6-luna）。
+- **AI**: Google GenAI SDK (Gemini Helium / 3.6 Flash / 3.5 Flash-Lite / 3.1 Flash-Lite) / OpenAI SDK (gpt-6.1-sol / gpt-6-luna) / AI：Google GenAI SDK（Gemini Helium／3.6 Flash／3.5 Flash-Lite／3.1 Flash-Lite）とOpenAI SDK（gpt-6.1-sol／gpt-6-luna）。
 - **Audio**: VOICEVOX API / Supertonic 3 local server / Microsoft Edge-TTS (English) / 音声：VOICEVOX API、Supertonic 3のローカルサーバー、英語用Microsoft Edge-TTS。
 
 ## ⚖️ Compliance & Legal Stance / 法的遵守について
@@ -349,6 +349,12 @@ A tool that generates seamless 360-degree spatial backgrounds to provide backgro
 | AI Tracer Nazori-kun / AIトレーサー なぞり君 | Replay inking and original-color fills in a browser / ブラウザーでペン入れと元色の彩色を再生 | [Web app / 公開アプリ](https://furuyan1234.github.io/ai-tracer-nazori-kun/) · [GitHub](https://github.com/FURUYAN1234/ai-tracer-nazori-kun) · [Guide / 解説](https://note.com/happy_duck780/n/n75301de9493a) |
 
 ## 🔄 ChangeLog / 更新履歴
+
+### v2.0.4 (2026-12-27)
+
+Gemini now starts with **Gemini Helium** (`gemini-helium`) for comic OCR and dialogue correction. / Gemini利用時は漫画の文字認識とセリフ修正に **Gemini Helium**（`gemini-helium`）を最初に使います。
+
+[Standard pricing / 標準料金](https://aistudio.google.com/docs/pricing#gemini-helium) (2026-12-27) — USD per million tokens / 100万トークンあたりの米ドル単価。Input / 入力 $1.50 · Cached input / キャッシュ入力 $0.075 · Output including thinking / 思考を含む出力 $7.50.
 
 ### v2.0.3 (2026-12-14)
 
