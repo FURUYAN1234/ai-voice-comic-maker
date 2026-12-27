@@ -1,3 +1,7 @@
+## v2.0.4 — Gemini Helium (2026-12-27)
+
+# AI Voice Comic Maker v2.0.4
+
 ## Runtime selection/stop follow-up v1.9.6 — 2026-11-14
 
 - Root UI exposed stale empty-dependency file/drop callbacks capturing initial Sol despite a later Luna selection. Handlers now use the current render, and each run snapshots the selected model. Existing fallback/network/backend code is unchanged; live model display consumes explicit existing server Selected/Tried/Adopted events without inferring adoption.
