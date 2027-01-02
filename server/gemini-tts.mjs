@@ -1,3 +1,4 @@
+import { apiCheckStop } from '../pipeline-cancellation.js';
 import { GEMINI_TITLE_VOICE, GEMINI_VOICES } from '../src/gemini-voices.js';
 
 export const GEMINI_TTS_MODEL = 'gemini-3.8-flash-tts';
@@ -66,7 +67,12 @@ export async function synthesizeGeminiTts({ key, text, voice = GEMINI_TITLE_VOIC
       generation_config: { speech_config: [{ voice }] },
     }),
   });
-  if (!response.ok) throw new Error(`Gemini TTSの音声合成に失敗しました（HTTP ${response.status}）。`);
+  if (!response.ok) {
+    const failure = await response.json().catch(() => null);
+    signal.throwIfAborted();
+    throw apiCheckStop({ status: response.status, message: failure?.error?.message })
+      ?? new Error(`Gemini TTSの音声合成に失敗しました（HTTP ${response.status}）。`);
+  }
   const result = await response.json();
   signal.throwIfAborted();
   const content = (result.steps ?? []).filter(step => step.type === 'model_output').flatMap(step => step.content ?? []);

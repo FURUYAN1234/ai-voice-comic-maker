@@ -22,7 +22,7 @@ import { GEMINI_TITLE_VOICE, GEMINI_VOICES, getGeminiVoiceAssignments, isGeminiP
 import { OPENAI_MODEL_OPTIONS, OPENAI_MODEL_PRICE_SNAPSHOT_DATE, OPENAI_PRONUNCIATION_MODEL, DEFAULT_OPENAI_MODEL, fallbackModels } from '../openai-chat-contract.js';
 import React, { useState, useEffect } from 'react';
 
-const SYSTEM_VERSION = '2.0.4';
+const SYSTEM_VERSION = '2.0.5';
 const DEBUG_MODE = false;
 
 // タイトルを「」で囲むヘルパー（すでに囲まれていたら二重にしない）
@@ -265,7 +265,7 @@ export default function App() {
         applyApiConnection(data.engine);
         setError(null);
       } else {
-        setError('APIキーが無効です。正しいキーを入力してください。');
+        setError(data.code === 'API_CHECK_STOPPED' ? data.error : 'APIキーが無効です。正しいキーを入力してください。');
       }
     } catch(error) {
       if(!controller.signal.aborted)setError('サーバーに接続できません。');

@@ -1,4 +1,4 @@
-import { sessionSignal, cancelSession, throwIfSessionCancelled, runCancellableAi, runCancellableProcess, callOpenAI, bindRequestCancellation, acquireOwnedLock, releaseOwnedLock } from './pipeline-cancellation.js';
+import { API_CHECK_STOPPED, sessionSignal, cancelSession, throwIfSessionCancelled, runCancellableAi, runCancellableProcess, callOpenAI, bindRequestCancellation, acquireOwnedLock, releaseOwnedLock } from './pipeline-cancellation.js';
 import { filterSpeechMetadata } from './ocr-speech-boundary.js';
 /**
  * AI Voice Comic Maker - バックエンドサーバー
@@ -1275,6 +1275,9 @@ async function resolveUnknownEnglishWords(text, sessionId = null) {
     return result;
   }
 
+  // API検証の中継で止まった後は、同じ単語を後続の台詞から再送しない。
+  if (session.pronunciationStopped) return text;
+
   // AIに問い合わせ
   try {
     const wordList = uncachedWords.join(', ');
@@ -1304,6 +1307,7 @@ async function resolveUnknownEnglishWords(text, sessionId = null) {
           break;
         } catch (e) {
           throwIfSessionCancelled(session);
+          if (e.terminal) throw e;
           // 次のモデルを試行
           continue;
         }
@@ -1336,6 +1340,7 @@ async function resolveUnknownEnglishWords(text, sessionId = null) {
     }
   } catch (err) {
     throwIfSessionCancelled(session);
+    if (err.code === API_CHECK_STOPPED) session.pronunciationStopped = true;
     // AI読み推定に失敗しても処理を止めない（辞書適用済みのテキストをそのまま返す）
     if (sessionId) {
       sessionLog(sessionId, `   ⚠️ [AI Pronunciation] AI読み推定失敗 (辞書のみで続行): ${err.message}`);
@@ -1925,6 +1930,7 @@ app.post('/api/apikey', async (req, res) => {
           break; // 成功したらループを抜ける
         } catch (e) {
           throwIfSessionCancelled(session);
+          if (e?.terminal) throw e;
           lastError = e;
           const errorMsg = e && e.message ? e.message.split('\n')[0] : String(e);
           console.log(`    ℹ️ ${modelName} は利用不可: ${errorMsg}`);
@@ -1945,6 +1951,7 @@ app.post('/api/apikey', async (req, res) => {
   } catch (err) {
     if (session.cancelled) { if(!res.destroyed)res.status(499).json({valid:false,error:'CanceledByUser',cancelled:true});return; }
     console.error(`❌ ${engine === 'openai' ? 'OpenAI' : 'Gemini'} API Key 検証失敗:`, err.message);
+    if (err?.code === API_CHECK_STOPPED) return res.json({ valid: false, error: err.message, code: err.code });
     res.json({ valid: false, error: 'APIキーが無効、または利用可能なモデルがありません' });
   } finally { finishOperation(); }
 });
@@ -2276,6 +2283,7 @@ app.post('/api/analyze/:sessionId', async (req, res) => {
             break;
           } catch (err) {
       throwIfSessionCancelled(session);
+            if (err.terminal) throw err;
             lastError = err;
             sessionLog(sessionId, `⚠️ [Fallback] Geminiモデル ${modelName} でエラー発生: ${err.message}`);
           }
@@ -2466,6 +2474,7 @@ ${JSON.stringify(correctionInput, null, 2)}`;
               break;
             } catch (err) {
       throwIfSessionCancelled(session);
+              if (err.terminal) throw err;
               lastCorrectionError = err;
               sessionLog(sessionId, `[Fallback] Gemini 2-Pass correction failed on ${modelName}: ${err.message}`);
             }

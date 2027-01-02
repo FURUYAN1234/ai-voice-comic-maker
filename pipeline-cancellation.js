@@ -16,6 +16,19 @@ export function throwIfSessionCancelled(session) {
     throw sessionSignal(session).reason || Object.assign(new Error('CanceledByUser'), { name:'AbortError', terminal:true });
   }
 }
+// Only these exact API-check relay replies stop the run. Provider 403/409 errors keep their usual handling.
+const RELAY_UNKNOWN = '提供元での処理結果は不明です。再送前にジョブと保存履歴を確認してください。';
+export const API_CHECK_STOPPED = 'API_CHECK_STOPPED';
+export function apiCheckStop(error) {
+  const message = String(error?.message ?? '').trim();
+  let reason;
+  if (error?.status === 409 && message.endsWith(RELAY_UNKNOWN)) {
+    reason = '提供元での処理結果が不明なため、再送と別モデルでの試行を止めました。処理済みの場合は料金がかかっている可能性があります。提供元の利用履歴を確認してから実行し直してください。';
+  } else if (error?.status === 403 && /(?:^|\s)request-not-allowed$/.test(message)) {
+    reason = 'API検証画面で生成が許可されていないため、提供元へ送信していません。API検証画面から生成を有効にして開き直してください。';
+  }
+  return reason ? Object.assign(new Error(reason), { status: error.status, code: API_CHECK_STOPPED, terminal: true }) : null;
+}
 export async function runCancellableAi(session, request, timeoutMs) {
   throwIfSessionCancelled(session);
   const controller = new AbortController();
@@ -34,7 +47,7 @@ export async function runCancellableAi(session, request, timeoutMs) {
     return result;
   } catch(error) {
     throwIfSessionCancelled(session);
-    throw error;
+    throw apiCheckStop(error) ?? error;
   } finally {
     clearTimeout(timer);outer.removeEventListener('abort',abort);controller.signal.removeEventListener('abort',rejectOnAbort);
   }

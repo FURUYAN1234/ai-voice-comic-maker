@@ -1,3 +1,8 @@
+## v2.0.5 — API検証の停止応答 (2027-01-02)
+
+- local-api-checkの中継が返す結果不明409と`request-not-allowed` 403だけを`apiCheckStop`（pipeline-cancellation.js）で判別し、Gemini/OpenAIの再送と別モデル試行を止める。提供元の通常の403/409/429/5xxは従来の処理。
+- 回帰テストは`scripts/api-check-stop.test.mjs`。実API検証・コミット・公開は未実施。
+
 ## v2.0.4 — Gemini Helium (2026-12-27)
 
 # AI Voice Comic Maker v2.0.4
